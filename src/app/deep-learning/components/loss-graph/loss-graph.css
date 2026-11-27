@@ -1,0 +1,17 @@
+.loss-line,
+.loss-area {
+  transition: d 0.15s ease;
+}
+
+.current-dot {
+  animation: dotPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes dotPulse {
+  0%, 100% {
+    r: 4;
+  }
+  50% {
+    r: 5.5;
+  }
+}

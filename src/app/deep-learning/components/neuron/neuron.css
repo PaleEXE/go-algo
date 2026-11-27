@@ -1,0 +1,19 @@
+.neuron-circle {
+  cursor: pointer;
+  transition: filter 0.25s ease;
+}
+
+.neuron-ring {
+  transition: stroke-width 0.25s ease, stroke 0.25s ease;
+  pointer-events: none;
+}
+
+.neuron-value,
+.neuron-label {
+  pointer-events: none;
+  user-select: none;
+}
+
+.neuron-group:hover .neuron-circle {
+  filter: brightness(0.95);
+}

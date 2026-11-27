@@ -1,0 +1,141 @@
+<app-page-layout pageTitle="Clustering">
+  <div class="flex gap-4 items-start">
+    <app-sidebar-panel>
+      <div>
+        <h3 class="text-sm font-semibold mb-2 text-primary-700">Interaction</h3>
+        <app-mode-toggle
+          [(interactionMode)]="interactionMode"
+          [(deleteMode)]="deleteMode"
+        ></app-mode-toggle>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-semibold mb-2 text-primary-700">Algorithm</h3>
+        <select
+          class="w-full px-3 py-2 bg-primary-500 text-white rounded-md cursor-pointer text-sm font-bold mb-4 focus:outline-none focus:ring-2 focus:ring-primary-700"
+          [value]="selectedAlgorithm()"
+          (change)="selectedAlgorithm.set($any($event.target).value)"
+        >
+          <option value="kmeans">K-Means</option>
+          <option value="Agglomerative">Agglomerative</option>
+          <option value="DBSCAN">DBSCAN</option>
+        </select>
+
+        @if (selectedAlgorithm() !== 'DBSCAN') {
+        <div class="mb-2">
+          <div class="flex justify-between text-xs text-primary-700 mb-1">
+            <span>Clusters (k)</span>
+            <span class="font-bold">{{ clusterCount() }}</span>
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="10"
+            step="1"
+            [value]="clusterCount()"
+            (input)="clusterCount.set($any($event.target).valueAsNumber)"
+            class="slider"
+          />
+        </div>
+        } @if (selectedAlgorithm() === 'DBSCAN') {
+        <div class="space-y-3">
+          <div>
+            <div class="flex justify-between text-xs text-primary-700 mb-1">
+              <span>Epsilon (eps)</span>
+              <span class="font-bold">{{ eps() | number:'1.1-1' }}</span>
+            </div>
+            <input
+              type="range"
+              min="0.1"
+              max="5.0"
+              step="0.1"
+              [value]="eps()"
+              (input)="eps.set($any($event.target).valueAsNumber)"
+              class="slider"
+            />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs text-primary-700 mb-1">
+              <span>Min Samples</span>
+              <span class="font-bold">{{ minSamples() }}</span>
+            </div>
+            <input
+              type="range"
+              min="1"
+              max="10"
+              step="1"
+              [value]="minSamples()"
+              (input)="minSamples.set($any($event.target).valueAsNumber)"
+              class="slider"
+            />
+          </div>
+          <div class="flex items-center gap-2">
+            <input
+              type="checkbox"
+              [checked]="showBorder()"
+              (change)="showBorder.set(!showBorder())"
+              class="accent-primary-600"
+            />
+            <label class="text-xs text-primary-700">Show eps radii</label>
+          </div>
+        </div>
+        }
+      </div>
+
+      <button
+        class="pale-button bg-primary-600 text-white hover:bg-primary-700 mt-2"
+        (click)="performClustering()"
+      >
+        Run Clustering
+      </button>
+
+      <button class="pale-button mt-auto" (click)="reset()">
+        Clear Points
+      </button>
+    </app-sidebar-panel>
+
+    <app-plot-canvas
+      #canvas="plotCanvas"
+      [yTickOffset]="20"
+      [borderClass]="deleteMode() ? 'border-red-500' : 'border-primary-500'"
+      [interactionMode]="interactionMode()"
+      [deleteMode]="deleteMode()"
+      (plotClick)="handlePlotClick($event)"
+    >
+      <ng-container>
+        @if (selectedAlgorithm() === 'DBSCAN' && showBorder()) {
+          @for (point of points(); track $index) {
+            <div
+              class="absolute rounded-full opacity-1 pointer-events-none z-10"
+              [class]="getPointColor($index)"
+              [style.width.px]="pixelEps()"
+              [style.height.px]="pixelEps()"
+              [style.left.px]="canvas.toScreenX(point[0]) - pixelEps()/2"
+              [style.top.px]="canvas.toScreenY(point[1]) - pixelEps()/2"
+            ></div>
+          }
+        }
+        @for (point of points(); track $index) {
+          <div
+            class="absolute rounded-full shadow-sm z-20 cursor-pointer hover:scale-125 transition-transform"
+            [class]="getPointColor($index)"
+            [style.width.px]="pointSize()"
+            [style.height.px]="pointSize()"
+            [style.left.px]="canvas.toScreenX(point[0]) - pointSize()/2"
+            [style.top.px]="canvas.toScreenY(point[1]) - pointSize()/2"
+          ></div>
+        }
+        @for (centroid of centroids(); track $index) {
+          <div
+            class="absolute rounded-full border-2 border-white shadow-md z-30 pointer-events-none"
+            [class]="getCentroidColor($index)"
+            [style.width.px]="pointSize() * 2"
+            [style.height.px]="pointSize() * 2"
+            [style.left.px]="canvas.toScreenX(centroid[0]) - pointSize()"
+            [style.top.px]="canvas.toScreenY(centroid[1]) - pointSize()"
+          ></div>
+        }
+      </ng-container>
+    </app-plot-canvas>
+  </div>
+</app-page-layout>

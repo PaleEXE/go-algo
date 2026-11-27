@@ -1,0 +1,106 @@
+<app-page-layout pageTitle="Linear Regression">
+  <div class="flex gap-4 items-start">
+    <app-sidebar-panel>
+      <div>
+        <h3 class="text-sm font-semibold mb-2 text-primary-700">Interaction</h3>
+        <app-mode-toggle
+          [(interactionMode)]="interactionMode"
+        ></app-mode-toggle>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-semibold mb-2 text-primary-700">Metrics</h3>
+        <div class="space-y-2">
+          <div
+            class="bg-white/60 p-2 rounded border border-primary-200 flex justify-between"
+          >
+            <span class="text-xs text-primary-600 font-bold">Equation</span>
+            <span class="text-xs font-mono font-bold text-primary-800"
+              >{{ equationString() }}</span
+            >
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-white/60 p-2 rounded border border-primary-200">
+              <div class="text-[10px] text-primary-500">Slope</div>
+              <div class="text-sm font-bold text-primary-800">
+                {{ regressionStats().slope | number:'1.2-2' }}
+              </div>
+            </div>
+            <div class="bg-white/60 p-2 rounded border border-primary-200">
+              <div class="text-[10px] text-primary-500">MSE</div>
+              <div class="text-sm font-bold text-primary-800">
+                {{ regressionStats().mse | number:'1.2-2' }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="flex items-center justify-between bg-white/40 p-2 rounded border border-primary-200"
+      >
+        <label class="text-xs font-bold text-primary-700 cursor-pointer"
+          >Show Residuals</label
+        >
+        <input
+          type="checkbox"
+          [checked]="showResiduals()"
+          (change)="showResiduals.set(!showResiduals())"
+          class="accent-primary-600 w-4 h-4 cursor-pointer"
+        />
+      </div>
+
+      <button class="pale-button mt-auto" (click)="reset()">
+        Clear Points
+      </button>
+    </app-sidebar-panel>
+
+    <app-plot-canvas
+      #canvas="plotCanvas"
+      [yTickOffset]="35"
+      borderClass="border-primary-500"
+      [interactionMode]="interactionMode()"
+      (plotClick)="handlePlotClick($event)"
+    >
+      <ng-container svg-layer>
+        @if (showResiduals() && regressionStats().valid) { 
+          @for (point of points(); track $index) { 
+            @if (getResidual(point); as r) {
+              <svg:line
+                [attr.x1]="r.x"
+                [attr.y1]="r.y1"
+                [attr.x2]="r.x"
+                [attr.y2]="r.y2"
+                class="stroke-primary-400"
+                stroke-width="1.5"
+                stroke-dasharray="4,4"
+              />
+            } 
+          } 
+        } 
+        @if (lineCoordinates; as l) {
+          <svg:line
+            [attr.x1]="l.x1"
+            [attr.y1]="l.y1"
+            [attr.x2]="l.x2"
+            [attr.y2]="l.y2"
+            class="stroke-primary-700"
+            stroke-width="3"
+            stroke-dasharray="8,4"
+          />
+        }
+      </ng-container>
+
+      <ng-container>
+        @for (point of points(); track $index) {
+          <div
+            class="absolute w-3 h-3 -ml-1.5 -mt-1.5 bg-primary-600 rounded-full border-2 border-primary-800 shadow-sm z-20 cursor-pointer hover:scale-125 transition-transform"
+            [style.left.px]="canvas.toScreenX(point[0])"
+            [style.top.px]="canvas.toScreenY(point[1])"
+            (contextmenu)="onDeletePoint($index, $event)"
+          ></div>
+        }
+      </ng-container>
+    </app-plot-canvas>
+  </div>
+</app-page-layout>
